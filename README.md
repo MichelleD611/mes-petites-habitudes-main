@@ -1,10 +1,10 @@
-# 🌱 Petit Pas
+# Petit Pas
 
 Une application en français pour planifier ses journées et suivre ses habitudes, un petit pas à la fois. Sans compte : les données restent dans votre navigateur.
 
-**👉 [Essayer l’application](https://mes-petites-habitudes.vercel.app)**
+**[Essayer l’application](https://mes-petites-habitudes.vercel.app)**
 
-## ✨ Fonctionnalités
+## Fonctionnalités
 
 - **Aujourd’hui** : les tâches et habitudes du jour, à cocher d’un clic, avec la progression
 - **Mes habitudes** : ajouter, modifier et supprimer
@@ -13,11 +13,11 @@ Une application en français pour planifier ses journées et suivre ses habitude
 - **Rappels** : notifications, rappel du soir, report ou désactivation
 - **Réglages** : gestion des rappels et mode sombre
 
-## 🛠️ Technologies
+##  Technologies
 
 React 19 · TypeScript · TanStack Start et Router · Tailwind CSS 4 · Radix UI · Vite · Vitest
 
-## 🚀 Lancer en local
+##  Lancer en local
 
 Il faut [Node.js](https://nodejs.org) 22 ou plus récent.
 
@@ -36,7 +36,7 @@ Ouvrez ensuite l’adresse affichée dans le terminal (ligne « Local: »).
 | `npm run build` | Génère la version de production                               |
 | `npm run lint`  | Vérifie la qualité du code                                    |
 
-## 📁 Organisation du code
+##  Organisation du code
 
 ```
 src/
@@ -48,7 +48,7 @@ src/
 └── types.ts      types Habit, Task, Reminder, Completion
 ```
 
-## ℹ️ À savoir
+##  À savoir
 
 - Les données sont enregistrées dans le `localStorage` : effacer les données du navigateur les supprime.
 - Les rappels partent quand l’application est ouverte, même en arrière-plan.
