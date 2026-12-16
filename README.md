@@ -54,8 +54,8 @@ src/
 - Les rappels partent quand l’application est ouverte, même en arrière-plan.
 - Le mode hors-ligne et l’installation ne s’activent que sur le site publié.
 
-## 👩🏾‍💻 Autrice
+##  Autrice
 
-**Dulcina** ([@MichelleD611](https://github.com/MichelleD611)), étudiante en informatique de gestion à Cotonou, Bénin.
+**Dulcina** ([@MichelleD611](https://github.com/MichelleD611)), étudiante en analyse informatique et programmation à Cotonou, Bénin.
 
 Projet créé avec l’aide de [Lovable](https://lovable.dev).
