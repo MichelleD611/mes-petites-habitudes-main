@@ -11,7 +11,8 @@ export function NotificationPermission() {
   if (permission === "granted") {
     return (
       <p className="text-sm text-muted-foreground">
-        Notifications autorisées : vos rappels s'affichent sur cet appareil.
+        Notifications autorisées : vos rappels arrivent sur cet appareil, même quand Petit Pas est
+        fermé.
       </p>
     );
   }
@@ -34,8 +35,8 @@ export function NotificationPermission() {
   return (
     <div className="rounded-xl bg-accent p-3 text-sm text-accent-foreground">
       <p>
-        Autorisez les notifications pour être prévenu à l'heure, même si Petit Pas est en
-        arrière-plan. Rien d'autre ne vous sera envoyé.
+        Autorisez les notifications pour être prévenu à l'heure, même quand Petit Pas est fermé.
+        Rien d'autre ne vous sera envoyé.
       </p>
       <Button type="button" size="sm" className="mt-2.5" onClick={() => void request()}>
         <BellRing /> Autoriser les notifications

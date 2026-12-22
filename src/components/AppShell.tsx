@@ -7,8 +7,10 @@ import { Logo } from "@/components/Logo";
 import { ReminderBanner } from "@/components/ReminderBanner";
 import { Toaster } from "@/components/ui/sonner";
 import { useBadges } from "@/hooks/use-badges";
+import { usePushSync } from "@/hooks/use-push-sync";
 import { useReminders } from "@/hooks/use-reminders";
 import { useStore } from "@/hooks/use-store";
+import { unlockSound } from "@/lib/chime";
 import { registerServiceWorker } from "@/lib/pwa";
 
 const NAV = [
@@ -25,8 +27,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const reminders = useReminders();
   const badges = useBadges();
 
+  usePushSync();
+
   useEffect(() => {
     void registerServiceWorker();
+    // Le navigateur n'autorise la sonnerie qu'après un premier geste sur la page.
+    window.addEventListener("pointerdown", unlockSound);
+    window.addEventListener("keydown", unlockSound);
+    return () => {
+      window.removeEventListener("pointerdown", unlockSound);
+      window.removeEventListener("keydown", unlockSound);
+    };
   }, []);
 
   // Annonce les badges nouvellement débloqués.

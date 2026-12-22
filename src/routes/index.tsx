@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Bell, Check, Flame, Pencil, Plus, SlidersHorizontal } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 
 import { Celebration } from "@/components/Celebration";
 import { DEFAULT_CATEGORY, ItemDialog } from "@/components/ItemDialog";
@@ -40,6 +40,7 @@ export const Route = createFileRoute("/")({
 function TodayPage() {
   const { data, done, today, toggle, addItem } = useStore();
   const [quickName, setQuickName] = useState("");
+  const quickInput = useRef<HTMLInputElement>(null);
   const [dialog, setDialog] = useState<{ open: boolean; item: Item | null }>({
     open: false,
     item: null,
@@ -74,7 +75,9 @@ function TodayPage() {
       frequency: { kind: "daily" },
       reminder: null,
     });
+    // La barre se vide et garde le curseur, prête pour l'habitude suivante.
     setQuickName("");
+    quickInput.current?.focus();
   };
 
   return (
@@ -111,6 +114,7 @@ function TodayPage() {
 
       <form onSubmit={quickAdd} className="mb-5 flex gap-2">
         <Input
+          ref={quickInput}
           value={quickName}
           onChange={(e) => setQuickName(e.target.value)}
           placeholder="Ajouter une habitude…"
@@ -219,6 +223,7 @@ function TodayPage() {
         onOpenChange={(open) => setDialog((d) => ({ ...d, open }))}
         item={dialog.item}
         initialName={quickName}
+        onAdded={() => setQuickName("")}
       />
       <Celebration trigger={celebration} />
     </>

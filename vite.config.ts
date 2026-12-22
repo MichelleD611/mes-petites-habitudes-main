@@ -8,6 +8,7 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { workflowsPlugin } from "@lovable.dev/workflows-sdk/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
@@ -18,18 +19,19 @@ export default defineConfig({
   },
   vite: {
     plugins: [
-      // Service worker généré (jamais écrit à la main). L'enregistrement se fait uniquement
-      // dans src/lib/pwa.ts, qui le refuse en développement et dans les aperçus Lovable.
+      workflowsPlugin(),
+      // Mode hors ligne. Le service worker n'est enregistré que par src/lib/pwa.ts,
+      // jamais en développement ni dans les aperçus.
       VitePWA({
         registerType: "autoUpdate",
         injectRegister: null,
-        devOptions: { enabled: false },
+        manifest: false,
         filename: "sw.js",
         outDir: "dist/client",
-        manifest: false,
+        devOptions: { enabled: false },
         workbox: {
           navigateFallback: null,
-          globPatterns: ["**/*.{js,css,svg,png,webmanifest}"],
+          globPatterns: ["assets/**/*.{js,css,woff2}"],
           runtimeCaching: [
             {
               urlPattern: ({ request, url }) =>

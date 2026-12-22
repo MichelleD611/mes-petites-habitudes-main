@@ -14,6 +14,8 @@ import { Route as BadgesRouteImport } from './routes/badges'
 import { Route as HabitudesRouteImport } from './routes/habitudes'
 import { Route as ProgresRouteImport } from './routes/progres'
 import { Route as ReglagesRouteImport } from './routes/reglages'
+import { Route as ApiCronRemindersRouteImport } from './routes/api/cron/reminders'
+import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +42,17 @@ const ReglagesRoute = ReglagesRouteImport.update({
   path: '/reglages',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronRemindersRoute = ApiCronRemindersRouteImport.update({
+  id: '/api/cron/reminders',
+  path: '/api/cron/reminders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWorkflowsWorkflowIdStepsRoute =
+  ApiWorkflowsWorkflowIdStepsRouteImport.update({
+    id: '/api/workflows/$workflowId/steps',
+    path: '/api/workflows/$workflowId/steps',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +60,8 @@ export interface FileRoutesByFullPath {
   '/habitudes': typeof HabitudesRoute
   '/progres': typeof ProgresRoute
   '/reglages': typeof ReglagesRoute
+  '/api/cron/reminders': typeof ApiCronRemindersRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +69,8 @@ export interface FileRoutesByTo {
   '/habitudes': typeof HabitudesRoute
   '/progres': typeof ProgresRoute
   '/reglages': typeof ReglagesRoute
+  '/api/cron/reminders': typeof ApiCronRemindersRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +79,37 @@ export interface FileRoutesById {
   '/habitudes': typeof HabitudesRoute
   '/progres': typeof ProgresRoute
   '/reglages': typeof ReglagesRoute
+  '/api/cron/reminders': typeof ApiCronRemindersRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/badges' | '/habitudes' | '/progres' | '/reglages'
+  fullPaths:
+    | '/'
+    | '/badges'
+    | '/habitudes'
+    | '/progres'
+    | '/reglages'
+    | '/api/cron/reminders'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/badges' | '/habitudes' | '/progres' | '/reglages'
-  id: '__root__' | '/' | '/badges' | '/habitudes' | '/progres' | '/reglages'
+  to:
+    | '/'
+    | '/badges'
+    | '/habitudes'
+    | '/progres'
+    | '/reglages'
+    | '/api/cron/reminders'
+    | '/api/workflows/$workflowId/steps'
+  id:
+    | '__root__'
+    | '/'
+    | '/badges'
+    | '/habitudes'
+    | '/progres'
+    | '/reglages'
+    | '/api/cron/reminders'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +118,8 @@ export interface RootRouteChildren {
   HabitudesRoute: typeof HabitudesRoute
   ProgresRoute: typeof ProgresRoute
   ReglagesRoute: typeof ReglagesRoute
+  ApiCronRemindersRoute: typeof ApiCronRemindersRoute
+  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +159,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReglagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/reminders': {
+      id: '/api/cron/reminders'
+      path: '/api/cron/reminders'
+      fullPath: '/api/cron/reminders'
+      preLoaderRoute: typeof ApiCronRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workflows/$workflowId/steps': {
+      id: '/api/workflows/$workflowId/steps'
+      path: '/api/workflows/$workflowId/steps'
+      fullPath: '/api/workflows/$workflowId/steps'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +182,8 @@ const rootRouteChildren: RootRouteChildren = {
   HabitudesRoute: HabitudesRoute,
   ProgresRoute: ProgresRoute,
   ReglagesRoute: ReglagesRoute,
+  ApiCronRemindersRoute: ApiCronRemindersRoute,
+  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

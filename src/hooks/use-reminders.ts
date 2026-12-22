@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
 import { useStore } from "@/hooks/use-store";
+import { playRingtone } from "@/lib/chime";
 import { showSystemNotification } from "@/lib/notifications";
 import { activeReminders, shouldNotify, type ActiveReminder } from "@/lib/reminders";
 
@@ -17,9 +18,15 @@ export function useReminders(): ActiveReminder[] {
     [ready, data, done, today, now],
   );
 
+  const sound = data.settings.sound;
   useEffect(() => {
+    let rang = false;
     for (const reminder of active) {
       if (!shouldNotify(reminder, now)) continue;
+      if (sound && !rang) {
+        playRingtone();
+        rang = true;
+      }
       patchReminderState(reminder.key, {
         notifiedAt: now,
         notifyCount: reminder.state.notifyCount + 1,
@@ -28,7 +35,7 @@ export function useReminders(): ActiveReminder[] {
         if (!shown) toast(reminder.title, { id: reminder.key, description: reminder.body });
       });
     }
-  }, [active, now, patchReminderState]);
+  }, [active, now, sound, patchReminderState]);
 
   return active;
 }

@@ -42,9 +42,11 @@ interface ItemDialogProps {
   /** Élément à modifier, ou null pour en créer un. */
   item: Item | null;
   initialName: string;
+  /** Appelé après la création d'un nouvel élément (pas après une modification). */
+  onAdded?: () => void;
 }
 
-export function ItemDialog({ open, onOpenChange, item, initialName }: ItemDialogProps) {
+export function ItemDialog({ open, onOpenChange, item, initialName, onAdded }: ItemDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
@@ -56,7 +58,12 @@ export function ItemDialog({ open, onOpenChange, item, initialName }: ItemDialog
               : "Seul le nom est obligatoire."}
           </DialogDescription>
         </DialogHeader>
-        <ItemForm item={item} initialName={initialName} onClose={() => onOpenChange(false)} />
+        <ItemForm
+          item={item}
+          initialName={initialName}
+          onAdded={onAdded}
+          onClose={() => onOpenChange(false)}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -65,10 +72,12 @@ export function ItemDialog({ open, onOpenChange, item, initialName }: ItemDialog
 function ItemForm({
   item,
   initialName,
+  onAdded,
   onClose,
 }: {
   item: Item | null;
   initialName: string;
+  onAdded: (() => void) | undefined;
   onClose: () => void;
 }) {
   const { data, today, addItem, updateItem, deleteItem } = useStore();
@@ -123,7 +132,10 @@ function ItemForm({
           : { ...base, type: "habit", frequency: { kind: "daily" } };
 
     if (item) updateItem(item.id, input);
-    else addItem(input);
+    else {
+      addItem(input);
+      onAdded?.();
+    }
     onClose();
   };
 

@@ -1,0 +1,66 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.1.0",
+  "workflowId": "device-reminder",
+  "description": "Sends a device its habit reminders at the planned time, even when Petit Pas is closed.",
+  "workflowVersion": "v1",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "deviceId": {
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+        "type": "string"
+      },
+      "dueAt": {
+        "exclusiveMinimum": 0,
+        "maximum": 9007199254740991,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "deviceId",
+      "dueAt"
+    ],
+    "type": "object"
+  },
+  "triggers": [],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": false,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Dynamic sleepUntil timestamps are not supported yet",
+        "unknown": {}
+      },
+      {
+        "id": "node-1",
+        "label": "Send due reminders",
+        "step": {
+          "stepId": "send-due-reminders",
+          "description": "Sends this device a notification for each habit whose reminder time has come.\n- Skips habits already ticked today, and sends nothing when reminders are switched off.\n- Sends each reminder once; a habit set to repeat is sent again every 10 minutes, 6 times at most.\n- Sends the evening reminder when tasks are still left to do.\n- Does nothing when the habits changed since this reminder was planned: a newer one replaces it.\n- Forgets the device when it no longer accepts notifications.\n- Plans the device's next reminder.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 2000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "node-0",
+        "target": "node-1",
+        "order": {}
+      }
+    ],
+    "diagnostics": [
+      "Dynamic sleepUntil timestamps are not supported yet"
+    ]
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}

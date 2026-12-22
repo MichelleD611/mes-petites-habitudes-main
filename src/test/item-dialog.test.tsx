@@ -47,3 +47,23 @@ describe("ajout d’habitude", () => {
     );
   });
 });
+
+describe("barre d’écriture", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("prévient la page après un ajout, pour vider le texte tapé", () => {
+    const onAdded = vi.fn();
+    render(
+      <StoreProvider>
+        <ItemDialog open onOpenChange={() => {}} item={null} initialName="Lire" onAdded={onAdded} />
+      </StoreProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
+
+    expect(onAdded).toHaveBeenCalledTimes(1);
+  });
+});

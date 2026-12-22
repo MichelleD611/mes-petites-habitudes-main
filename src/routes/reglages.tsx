@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useStore } from "@/hooks/use-store";
+import { playRingtone } from "@/lib/chime";
 import { showSystemNotification } from "@/lib/notifications";
 
 const DESCRIPTION = "Activez ou coupez les rappels, réglez le rappel du soir et le mode sombre.";
@@ -32,6 +33,7 @@ function SettingsPage() {
   const [confirmReset, setConfirmReset] = useState(false);
 
   const testNotification = async () => {
+    if (settings.sound) playRingtone();
     const shown = await showSystemNotification(
       "Petit Pas",
       "Voici à quoi ressemblera un rappel.",
@@ -91,11 +93,27 @@ function SettingsPage() {
             />
           </label>
 
+          <label className="flex items-center justify-between gap-4">
+            <span>
+              <span className="block font-medium">Sonnerie</span>
+              <span className="block text-sm text-muted-foreground">
+                Fait sonner le rappel quand Petit Pas est ouvert.
+              </span>
+            </span>
+            <Switch
+              checked={settings.sound}
+              disabled={!settings.remindersEnabled}
+              onCheckedChange={(sound) => updateSettings({ sound })}
+            />
+          </label>
+
           <NotificationPermission />
 
           <p className="text-sm text-muted-foreground">
-            Les rappels partent quand Petit Pas est ouvert, même en arrière-plan. Installez
-            l'application sur votre écran d'accueil pour qu'ils soient plus fiables sur téléphone.
+            Une fois les notifications autorisées, vos rappels arrivent même quand Petit Pas est
+            fermé, avec le son de notification de votre appareil. Pour cela, vos habitudes et leurs
+            heures de rappel sont aussi enregistrées sur notre serveur. Sur iPhone, ajoutez d'abord
+            Petit Pas à l'écran d'accueil.
           </p>
           <Button variant="outline" onClick={() => void testNotification()}>
             Tester un rappel

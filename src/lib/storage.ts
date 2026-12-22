@@ -7,6 +7,7 @@ export const DEFAULT_SETTINGS: Settings = {
   remindersEnabled: true,
   eveningReminder: true,
   eveningTime: "20:00",
+  sound: true,
 };
 
 export function emptyData(): AppData {

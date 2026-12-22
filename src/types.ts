@@ -68,6 +68,8 @@ export interface Settings {
   remindersEnabled: boolean;
   eveningReminder: boolean;
   eveningTime: string;
+  /** Jouer une sonnerie quand un rappel se déclenche. */
+  sound: boolean;
 }
 
 /** État d'un rappel pour un jour donné (clé "date|id"). */
