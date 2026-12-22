@@ -14,12 +14,6 @@ import {
 
 const P256_ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
 const VAPID_SUBJECT = "mailto:notifications@petit-pas.app";
-const CRON_LOCK_KEY = "__cron_lock_until";
-const CRON_LOCK_MS = 90_000;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
 
 /** Seuls les services de notification des navigateurs sont appelés par le serveur. */
 const PUSH_HOSTS = [
@@ -172,7 +166,6 @@ async function sendPush(
 export async function deliverDueReminders(
   deviceId: string,
   dueAt: number,
-  cronLockUntil?: number,
 ): Promise<{ sent: number }> {
   const { data: device, error } = await supabaseAdmin
     .from("push_devices")
@@ -181,26 +174,27 @@ export async function deliverDueReminders(
     .maybeSingle();
   if (error) throw new Error("Could not read the device");
   if (!device || Number(device.next_due) !== dueAt) return { sent: 0 };
-  const sentLog = isRecord(device.sent_log) ? device.sent_log : {};
-  if (cronLockUntil !== undefined && sentLog[CRON_LOCK_KEY] !== cronLockUntil) return { sent: 0 };
   const plan = pushPlanSchema.safeParse(device.plan);
   if (!plan.success || !isPushEndpoint(device.endpoint)) return { sent: 0 };
 
   const now = Date.now();
   const clock = localClock(new Date(now), device.timezone);
   const log: Record<string, number> = {};
-  if (device.sent_date === clock.date) {
-    for (const [key, value] of Object.entries(sentLog)) {
-      if (key !== CRON_LOCK_KEY && typeof value === "number") log[key] = value;
+  if (
+    device.sent_date === clock.date &&
+    device.sent_log !== null &&
+    typeof device.sent_log === "object" &&
+    !Array.isArray(device.sent_log)
+  ) {
+    for (const [key, value] of Object.entries(device.sent_log)) {
+      if (typeof value === "number") log[key] = value;
     }
   }
   const due = duePushes(plan.data, clock.date, clock.minutes, log);
   // Le journal est écrit avant l'envoi : une reprise n'envoie jamais deux fois le même rappel.
-  const updatedLog =
-    cronLockUntil === undefined ? due.sent : { ...due.sent, [CRON_LOCK_KEY]: cronLockUntil };
   const logged = await supabaseAdmin
     .from("push_devices")
-    .update({ sent_date: clock.date, sent_log: updatedLog })
+    .update({ sent_date: clock.date, sent_log: due.sent })
     .eq("id", device.id);
   if (logged.error) throw new Error("Could not record the reminders");
 
@@ -216,73 +210,11 @@ export async function deliverDueReminders(
   }
 
   const nextDue = nextDueEpoch(plan.data, device.timezone, Math.max(now, dueAt * 1000));
-  if (cronLockUntil === undefined && nextDue !== null) await scheduleNext(device.id, nextDue);
+  if (nextDue !== null) await scheduleNext(device.id, nextDue);
   const updated = await supabaseAdmin
     .from("push_devices")
-    .update({ next_due: nextDue, sent_log: due.sent })
+    .update({ next_due: nextDue })
     .eq("id", device.id);
   if (updated.error) throw new Error("Could not plan the next reminder");
   return { sent };
-}
-
-export async function deliverDueRemindersFromCron(): Promise<{
-  processed: number;
-  sent: number;
-  failed: number;
-}> {
-  const now = Date.now();
-  const { data: devices, error } = await supabaseAdmin
-    .from("push_devices")
-    .select("id, next_due, sent_log")
-    .not("next_due", "is", null)
-    .lte("next_due", Math.floor(now / 1000))
-    .order("next_due", { ascending: true })
-    .limit(50);
-  if (error) throw new Error("Could not read due devices");
-
-  let processed = 0;
-  let sent = 0;
-  let failed = 0;
-
-  for (const device of devices) {
-    const dueAt = Number(device.next_due);
-    if (!Number.isSafeInteger(dueAt)) {
-      failed++;
-      console.error("invalid due time for push device", device.id);
-      continue;
-    }
-
-    const currentLog = isRecord(device.sent_log) ? device.sent_log : {};
-    const currentLock = currentLog[CRON_LOCK_KEY];
-    const claimNow = Date.now();
-    if (typeof currentLock === "number" && currentLock > claimNow) continue;
-
-    const cronLockUntil = claimNow + CRON_LOCK_MS;
-    const claimedLog = { ...currentLog, [CRON_LOCK_KEY]: cronLockUntil };
-    const { data: claimed, error: claimError } = await supabaseAdmin
-      .from("push_devices")
-      .update({ sent_log: claimedLog })
-      .eq("id", device.id)
-      .eq("next_due", dueAt)
-      .eq("sent_log", currentLog)
-      .select("id")
-      .maybeSingle();
-    if (claimError) {
-      failed++;
-      console.error("could not claim push device for cron", device.id, claimError);
-      continue;
-    }
-    if (!claimed) continue;
-
-    processed++;
-    try {
-      const result = await deliverDueReminders(device.id, dueAt, cronLockUntil);
-      sent += result.sent;
-    } catch (error) {
-      failed++;
-      console.error("could not deliver due reminders for device", device.id, error);
-    }
-  }
-
-  return { processed, sent, failed };
 }

@@ -51,9 +51,8 @@ src/
 ## À savoir
 
 - Les habitudes et leurs réglages sont enregistrés dans le `localStorage` : effacer les données du navigateur les supprime.
-- Les rappels lorsque le site est fermé utilisent une inscription push dans Supabase et un Cron Vercel.
-- Le Cron à la minute requiert le plan Vercel Pro ou Enterprise. Les variables nécessaires et la configuration sont décrites dans [DEPLOIEMENT-VERCEL.md](./DEPLOIEMENT-VERCEL.md).
-- Le mode hors-ligne et l’installation ne s’activent que sur le site publié.
+- Les rappels et notifications fonctionnent lorsque l’application est ouverte. Les rappels lorsque le site est fermé ne sont pas disponibles sur Vercel Hobby.
+- Le mode hors-ligne, l’installation et la configuration de déploiement sont décrits dans [DEPLOIEMENT-VERCEL.md](./DEPLOIEMENT-VERCEL.md).
 
 ## Autrice
 
